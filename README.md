@@ -1,0 +1,45 @@
+# TraceLens
+
+TraceLens is a local-first retrieval API designed to demonstrate the parts of AI engineering that matter in production: grounded responses, deterministic retrieval, explicit evaluation, input contracts, test coverage, and containerized deployment.
+
+It runs without model credentials. The default answerer is extractive by design: every answer is composed from retrieved evidence and returns citations. This makes the safety posture inspectable. A hosted LLM adapter can be added behind the same service boundary without changing API contracts.
+
+## Architecture
+
+```
+documents -> validation -> BM25 index -> retrieve -> cited extractive answer
+                                          \-> recall@k evaluation
+```
+
+## Run locally
+
+```bash
+py -m venv .venv
+.venv\Scripts\activate
+pip install -e ".[dev]"
+uvicorn tracelens.main:app --reload
+```
+
+Open `http://127.0.0.1:8000/docs` for interactive API documentation.
+
+## Example
+
+```bash
+curl -X POST http://127.0.0.1:8000/v1/documents -H "content-type: application/json" -d '{"documents":[{"id":"refund-policy","text":"Refunds are available within 30 days of purchase."}]}'
+curl -X POST http://127.0.0.1:8000/v1/ask -H "content-type: application/json" -d '{"question":"When can I request a refund?"}'
+```
+
+## Quality checks
+
+```bash
+ruff check .
+pytest -q
+docker build -t tracelens .
+```
+
+## Design decisions
+
+- **Grounding by construction:** the baseline refuses unsupported answers rather than fabricating an answer.
+- **Evaluation is a product surface:** retrieval `recall@k` is exposed as an endpoint, suitable for regression gates in CI.
+- **Deterministic offline baseline:** reproducible test and demo behaviour does not depend on an API provider, GPU, or credentials.
+- **Clear extension seam:** `QuestionAnsweringService` isolates orchestration from retrieval and delivery.
