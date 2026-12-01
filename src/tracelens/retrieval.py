@@ -41,7 +41,9 @@ class LocalRetriever:
         document_frequency = Counter(
             term for _, _, counts in self._documents.values() for term in counts.keys()
         )
-        average_length = sum(sum(counts.values()) for _, _, counts in self._documents.values()) / self.size
+        average_length = (
+            sum(sum(counts.values()) for _, _, counts in self._documents.values()) / self.size
+        )
         ranked: list[RetrievedDocument] = []
         for document_id, (text, metadata, counts) in self._documents.items():
             length = sum(counts.values())
@@ -50,8 +52,14 @@ class LocalRetriever:
                 frequency = counts[term]
                 if not frequency:
                     continue
-                idf = math.log(1 + (self.size - document_frequency[term] + 0.5) / (document_frequency[term] + 0.5))
-                score += idf * (frequency * 2.2) / (frequency + 1.2 * (1 - 0.75 + 0.75 * length / average_length))
+                idf = math.log(
+                    1
+                    + (self.size - document_frequency[term] + 0.5)
+                    / (document_frequency[term] + 0.5)
+                )
+                score += idf * (frequency * 2.2) / (
+                    frequency + 1.2 * (1 - 0.75 + 0.75 * length / average_length)
+                )
             if score:
                 ranked.append(RetrievedDocument(document_id, text, metadata, score))
         return sorted(ranked, key=lambda item: (-item.score, item.id))[:top_k]

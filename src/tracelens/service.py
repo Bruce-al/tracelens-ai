@@ -50,4 +50,7 @@ class QuestionAnsweringService:
         for case in request.cases:
             retrieved = {item.id for item in self.retriever.search(case.question, request.top_k)}
             hits += bool(retrieved & case.expected_document_ids)
-        return EvaluationResponse(recall_at_k=round(hits / len(request.cases), 4), evaluated_cases=len(request.cases))
+        return EvaluationResponse(
+            recall_at_k=round(hits / len(request.cases), 4),
+            evaluated_cases=len(request.cases),
+        )

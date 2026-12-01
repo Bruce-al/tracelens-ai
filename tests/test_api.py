@@ -15,7 +15,7 @@ def test_grounded_question_flow() -> None:
         "/v1/documents",
         json={
             "documents": [
-                {"id": "policy", "text": "Refunds are available within 30 days of purchase."}
+                {"id": "policy", "text": "A refund is available within 30 days of purchase."}
             ]
         },
     )
@@ -25,6 +25,18 @@ def test_grounded_question_flow() -> None:
     assert response.status_code == 200
     assert body["grounded"] is True
     assert body["citations"][0]["document_id"] == "policy"
+
+
+def test_question_without_evidence_is_not_grounded() -> None:
+    client.post(
+        "/v1/documents",
+        json={"documents": [{"id": "policy", "text": "Refunds are available within 30 days."}]},
+    )
+    response = client.post("/v1/ask", json={"question": "What is the office address?"})
+
+    assert response.status_code == 200
+    assert response.json()["grounded"] is False
+    assert response.json()["citations"] == []
 
 
 def test_evaluation_reports_recall() -> None:
