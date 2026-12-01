@@ -1,5 +1,7 @@
 # TraceLens
 
+![CI](https://github.com/Bruce-al/tracelens-ai/actions/workflows/ci.yml/badge.svg)
+
 TraceLens is a local-first retrieval API designed to demonstrate the parts of AI engineering that matter in production: grounded responses, deterministic retrieval, explicit evaluation, input contracts, test coverage, and containerized deployment.
 
 It runs without model credentials. The default answerer is extractive by design: every answer is composed from retrieved evidence and returns citations. This makes the safety posture inspectable. A hosted LLM adapter can be added behind the same service boundary without changing API contracts.
