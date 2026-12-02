@@ -59,6 +59,10 @@ An inverted index narrows scoring to passages containing at least one query
 term. Index updates and searches share a lock so requests cannot observe a
 partially replaced document.
 
+`POST /v1/ask` accepts `minimum_score` (0 by default). A calibrated threshold
+lets clients abstain on weak lexical matches; tune it against representative
+evaluation questions rather than treating BM25 scores as probabilities.
+
 ## Retrieval regression gate
 
 The repository includes a small, versioned retrieval dataset and runs it in CI.

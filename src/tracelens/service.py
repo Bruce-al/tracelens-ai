@@ -31,8 +31,8 @@ class QuestionAnsweringService:
         self.metrics.record_ingest(len(request.documents))
         return IngestResponse(indexed=len(request.documents), corpus_size=self.retriever.size)
 
-    def ask(self, question: str, top_k: int) -> AskResponse:
-        hits = self.retriever.search(question, top_k)
+    def ask(self, question: str, top_k: int, minimum_score: float = 0.0) -> AskResponse:
+        hits = self.retriever.search(question, top_k, minimum_score=minimum_score)
         trace_id = str(uuid4())
         citations = [
             Citation(

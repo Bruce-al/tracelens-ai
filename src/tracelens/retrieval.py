@@ -94,11 +94,19 @@ class LocalRetriever:
             start_token = end_token - self.chunk_overlap
         return chunks
 
-    def search(self, query: str, top_k: int) -> list[RetrievedDocument]:
+    def search(
+        self,
+        query: str,
+        top_k: int,
+        *,
+        minimum_score: float = 0.0,
+    ) -> list[RetrievedDocument]:
+        if not math.isfinite(minimum_score) or not 0 <= minimum_score <= 100:
+            raise ValueError("minimum_score must be finite and between 0 and 100.")
         with self._lock:
-            return self._search(query, top_k)
+            return self._search(query, top_k, minimum_score)
 
-    def _search(self, query: str, top_k: int) -> list[RetrievedDocument]:
+    def _search(self, query: str, top_k: int, minimum_score: float) -> list[RetrievedDocument]:
         terms = tokenize(query)
         if not terms or top_k <= 0 or not self._chunks:
             return []
@@ -127,7 +135,7 @@ class LocalRetriever:
                 score += idf * (frequency * 2.2) / (
                     frequency + 1.2 * (1 - 0.75 + 0.75 * length / average_length)
                 )
-            if score:
+            if score >= minimum_score and score > 0:
                 metadata = self._documents[document_id][1]
                 ranked.append(
                     RetrievedDocument(document_id, text, metadata, score, chunk_index)

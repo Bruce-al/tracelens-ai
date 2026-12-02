@@ -52,6 +52,7 @@ class IngestResponse(BaseModel):
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=2_000)
     top_k: int = Field(default=3, ge=1, le=10)
+    minimum_score: float = Field(default=0.0, ge=0.0, le=100.0)
 
 
 class Citation(BaseModel):
