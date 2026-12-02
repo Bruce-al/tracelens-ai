@@ -9,7 +9,7 @@ It runs without model credentials. The default answerer is extractive by design:
 ## Architecture
 
 ```
-documents -> validation -> BM25 index -> retrieve -> cited extractive answer
+documents -> validation -> overlapping chunks -> BM25 index -> cited extractive answer
                                           \-> recall@k evaluation + service metrics
 ```
 
@@ -48,6 +48,10 @@ trace IDs so the baseline remains useful without creating content telemetry.
 Every HTTP response also includes `X-Request-ID`. TraceLens preserves a valid
 caller-supplied identifier or generates one, then logs only the identifier, route,
 method, status, and duration. Request bodies and query content are never logged.
+
+Documents are indexed as overlapping 200-token passages by default. Retrieval
+returns the best matching passage per source document, and citations include its
+zero-based chunk index so callers can identify the supporting excerpt.
 
 ## Retrieval regression gate
 

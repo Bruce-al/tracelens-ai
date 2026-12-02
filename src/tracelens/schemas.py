@@ -56,6 +56,7 @@ class AskRequest(BaseModel):
 
 class Citation(BaseModel):
     document_id: str
+    chunk_index: int
     score: float
     excerpt: str
 

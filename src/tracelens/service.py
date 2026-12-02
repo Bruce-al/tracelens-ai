@@ -35,7 +35,12 @@ class QuestionAnsweringService:
         hits = self.retriever.search(question, top_k)
         trace_id = str(uuid4())
         citations = [
-            Citation(document_id=hit.id, score=round(hit.score, 4), excerpt=excerpt(hit.text))
+            Citation(
+                document_id=hit.id,
+                chunk_index=hit.chunk_index,
+                score=round(hit.score, 4),
+                excerpt=excerpt(hit.text),
+            )
             for hit in hits
         ]
         if not hits:
