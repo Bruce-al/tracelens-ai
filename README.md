@@ -54,6 +54,10 @@ method, status, and duration. Request bodies and query content are never logged.
 The repository includes a small, versioned retrieval dataset and runs it in CI.
 This makes retrieval quality a release condition instead of a dashboard-only metric.
 
+Ingestion validates an entire batch before indexing it. IDs must be unique within
+the batch, metadata has explicit bounds, and batch size is capped to limit memory
+and CPU use during indexing.
+
 ```bash
 python -m tracelens.evaluation \
   --documents evaluation/sample_corpus.json \

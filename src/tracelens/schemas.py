@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class DocumentInput(BaseModel):
@@ -8,9 +8,40 @@ class DocumentInput(BaseModel):
     text: str = Field(min_length=1, max_length=100_000)
     metadata: dict[str, str] = Field(default_factory=dict)
 
+    @field_validator("text")
+    @classmethod
+    def text_must_contain_non_whitespace(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Document text must contain non-whitespace characters.")
+        return value
+
+    @field_validator("metadata")
+    @classmethod
+    def metadata_must_be_bounded(cls, value: dict[str, str]) -> dict[str, str]:
+        if len(value) > 32:
+            raise ValueError("A document may have at most 32 metadata fields.")
+        if any(not key.strip() or len(key) > 80 or len(item) > 500 for key, item in value.items()):
+            raise ValueError("Metadata keys must be non-empty and <=80 chars; values <=500 chars.")
+        return value
+
 
 class IngestRequest(BaseModel):
     documents: list[DocumentInput] = Field(min_length=1, max_length=100)
+
+    @model_validator(mode="after")
+    def validate_batch(self) -> IngestRequest:
+        document_ids = [document.id for document in self.documents]
+        if len(document_ids) != len(set(document_ids)):
+            raise ValueError("Document IDs must be unique within an ingestion batch.")
+
+        payload_characters = sum(
+            len(document.text)
+            + sum(len(key) + len(value) for key, value in document.metadata.items())
+            for document in self.documents
+        )
+        if payload_characters > 2_000_000:
+            raise ValueError("An ingestion batch may contain at most 2,000,000 characters.")
+        return self
 
 
 class IngestResponse(BaseModel):

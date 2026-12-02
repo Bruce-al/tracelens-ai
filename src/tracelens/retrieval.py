@@ -31,8 +31,10 @@ class LocalRetriever:
         return len(self._documents)
 
     def upsert(self, documents: list[tuple[str, str, dict[str, str]]]) -> None:
+        updated_documents: dict[str, tuple[str, dict[str, str], Counter[str]]] = {}
         for document_id, text, metadata in documents:
-            self._documents[document_id] = (text, metadata, Counter(tokenize(text)))
+            updated_documents[document_id] = (text, dict(metadata), Counter(tokenize(text)))
+        self._documents.update(updated_documents)
 
     def search(self, query: str, top_k: int) -> list[RetrievedDocument]:
         terms = tokenize(query)
