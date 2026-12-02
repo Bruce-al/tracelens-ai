@@ -10,7 +10,7 @@ It runs without model credentials. The default answerer is extractive by design:
 
 ```
 documents -> validation -> BM25 index -> retrieve -> cited extractive answer
-                                          \-> recall@k evaluation
+                                          \-> recall@k evaluation + service metrics
 ```
 
 ## Run locally
@@ -37,6 +37,29 @@ curl -X POST http://127.0.0.1:8000/v1/ask -H "content-type: application/json" -d
 ruff check .
 pytest -q
 docker build -t tracelens .
+```
+
+## Operational visibility
+
+`GET /v1/metrics` exposes process-local counters for retrieval quality and service
+usage. It intentionally excludes query text, document text, user identifiers, and
+trace IDs so the baseline remains useful without creating content telemetry.
+
+Every HTTP response also includes `X-Request-ID`. TraceLens preserves a valid
+caller-supplied identifier or generates one, then logs only the identifier, route,
+method, status, and duration. Request bodies and query content are never logged.
+
+## Retrieval regression gate
+
+The repository includes a small, versioned retrieval dataset and runs it in CI.
+This makes retrieval quality a release condition instead of a dashboard-only metric.
+
+```bash
+python -m tracelens.evaluation \
+  --documents evaluation/sample_corpus.json \
+  --cases evaluation/retrieval_cases.json \
+  --min-recall 1.0 \
+  --min-mrr 1.0
 ```
 
 ## Design decisions

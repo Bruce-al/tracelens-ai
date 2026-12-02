@@ -49,3 +49,13 @@ class EvaluationRequest(BaseModel):
 class EvaluationResponse(BaseModel):
     recall_at_k: float
     evaluated_cases: int
+
+
+class MetricsResponse(BaseModel):
+    corpus_size: int
+    documents_ingested: int
+    ask_requests: int
+    grounded_answers: int
+    ungrounded_answers: int
+    grounded_answer_rate: float
+    evaluation_requests: int

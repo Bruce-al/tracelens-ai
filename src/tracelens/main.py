@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from fastapi import FastAPI, HTTPException
 
+from .observability import RequestContextMiddleware
 from .retrieval import LocalRetriever
 from .schemas import (
     AskRequest,
@@ -10,6 +11,7 @@ from .schemas import (
     EvaluationResponse,
     IngestRequest,
     IngestResponse,
+    MetricsResponse,
 )
 from .service import QuestionAnsweringService
 
@@ -18,12 +20,18 @@ app = FastAPI(
     version="0.1.0",
     description="Grounded retrieval with evaluation built in.",
 )
+app.add_middleware(RequestContextMiddleware)
 service = QuestionAnsweringService(LocalRetriever())
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/v1/metrics", response_model=MetricsResponse)
+def metrics() -> MetricsResponse:
+    return service.metrics_snapshot()
 
 
 @app.post("/v1/documents", response_model=IngestResponse)

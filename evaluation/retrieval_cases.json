@@ -1,0 +1,17 @@
+[
+  {
+    "id": "refund-window",
+    "question": "How long after purchase can I submit a refund request?",
+    "expected_document_ids": ["refund-policy"]
+  },
+  {
+    "id": "secret-storage",
+    "question": "How are application secrets stored?",
+    "expected_document_ids": ["secret-storage"]
+  },
+  {
+    "id": "audit-retention",
+    "question": "How long are audit logs retained?",
+    "expected_document_ids": ["audit-retention"]
+  }
+]
