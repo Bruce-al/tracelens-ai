@@ -9,7 +9,7 @@ It runs without model credentials. The default answerer is extractive by design:
 ## Architecture
 
 ```
-documents -> validation -> BM25 index -> retrieve -> cited extractive answer
+documents -> validation -> overlapping chunks -> BM25 index -> cited extractive answer
                                           \-> recall@k evaluation + service metrics
 ```
 
@@ -49,17 +49,29 @@ Every HTTP response also includes `X-Request-ID`. TraceLens preserves a valid
 caller-supplied identifier or generates one, then logs only the identifier, route,
 method, status, and duration. Request bodies and query content are never logged.
 
+Documents are indexed as overlapping 200-token passages by default. Retrieval
+returns the best matching passage per source document, and citations include its
+zero-based chunk index so callers can identify the supporting excerpt.
+
 ## Retrieval regression gate
 
 The repository includes a small, versioned retrieval dataset and runs it in CI.
-This makes retrieval quality a release condition instead of a dashboard-only metric.
+Recall@k, precision@k, MRR@k, and NDCG@k make retrieval coverage and ranking a
+release condition instead of a dashboard-only metric.
+
+Ingestion validates an entire batch before indexing it. IDs must be unique within
+the batch, metadata has explicit bounds, and batch size is capped to limit memory
+and CPU use during indexing.
 
 ```bash
 python -m tracelens.evaluation \
   --documents evaluation/sample_corpus.json \
   --cases evaluation/retrieval_cases.json \
+  --top-k 1 \
   --min-recall 1.0 \
-  --min-mrr 1.0
+  --min-mrr 1.0 \
+  --min-precision 1.0 \
+  --min-ndcg 1.0
 ```
 
 ## Design decisions

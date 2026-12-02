@@ -25,5 +25,8 @@ jobs:
           python -m tracelens.evaluation
           --documents evaluation/sample_corpus.json
           --cases evaluation/retrieval_cases.json
+          --top-k 1
           --min-recall 1.0
           --min-mrr 1.0
+          --min-precision 1.0
+          --min-ndcg 1.0
