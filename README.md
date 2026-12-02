@@ -10,7 +10,7 @@ It runs without model credentials. The default answerer is extractive by design:
 
 ```
 documents -> validation -> BM25 index -> retrieve -> cited extractive answer
-                                          \-> recall@k evaluation
+                                          \-> recall@k evaluation + service metrics
 ```
 
 ## Run locally
@@ -38,6 +38,12 @@ ruff check .
 pytest -q
 docker build -t tracelens .
 ```
+
+## Operational visibility
+
+`GET /v1/metrics` exposes process-local counters for retrieval quality and service
+usage. It intentionally excludes query text, document text, user identifiers, and
+trace IDs so the baseline remains useful without creating content telemetry.
 
 ## Design decisions
 

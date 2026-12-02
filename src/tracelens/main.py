@@ -10,6 +10,7 @@ from .schemas import (
     EvaluationResponse,
     IngestRequest,
     IngestResponse,
+    MetricsResponse,
 )
 from .service import QuestionAnsweringService
 
@@ -24,6 +25,11 @@ service = QuestionAnsweringService(LocalRetriever())
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/v1/metrics", response_model=MetricsResponse)
+def metrics() -> MetricsResponse:
+    return service.metrics_snapshot()
 
 
 @app.post("/v1/documents", response_model=IngestResponse)
