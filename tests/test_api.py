@@ -1,4 +1,6 @@
 import json
+import logging
+import re
 
 import pytest
 from fastapi.testclient import TestClient
@@ -148,3 +150,25 @@ def test_evaluation_cli_fails_when_a_threshold_is_not_met(tmp_path) -> None:
                 "1.0",
             ]
         )
+
+
+def test_request_correlation_id_is_returned_and_logged(caplog) -> None:
+    caplog.set_level(logging.INFO, logger="tracelens.request")
+
+    response = client.get("/health", headers={"X-Request-ID": "portfolio-check-42"})
+
+    assert response.headers["x-request-id"] == "portfolio-check-42"
+    request_record = next(
+        record for record in caplog.records if record.name == "tracelens.request"
+    )
+    assert request_record.message == "request_completed"
+    assert request_record.request_id == "portfolio-check-42"
+    assert request_record.path == "/health"
+    assert request_record.status_code == 200
+
+
+def test_invalid_request_correlation_id_is_replaced() -> None:
+    response = client.get("/health", headers={"X-Request-ID": "not a valid identifier"})
+
+    assert response.headers["x-request-id"] != "not a valid identifier"
+    assert re.fullmatch(r"[a-f0-9]{32}", response.headers["x-request-id"])

@@ -45,6 +45,10 @@ docker build -t tracelens .
 usage. It intentionally excludes query text, document text, user identifiers, and
 trace IDs so the baseline remains useful without creating content telemetry.
 
+Every HTTP response also includes `X-Request-ID`. TraceLens preserves a valid
+caller-supplied identifier or generates one, then logs only the identifier, route,
+method, status, and duration. Request bodies and query content are never logged.
+
 ## Retrieval regression gate
 
 The repository includes a small, versioned retrieval dataset and runs it in CI.

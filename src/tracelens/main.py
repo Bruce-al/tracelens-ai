@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from fastapi import FastAPI, HTTPException
 
+from .observability import RequestContextMiddleware
 from .retrieval import LocalRetriever
 from .schemas import (
     AskRequest,
@@ -19,6 +20,7 @@ app = FastAPI(
     version="0.1.0",
     description="Grounded retrieval with evaluation built in.",
 )
+app.add_middleware(RequestContextMiddleware)
 service = QuestionAnsweringService(LocalRetriever())
 
 
