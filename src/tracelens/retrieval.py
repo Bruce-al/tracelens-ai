@@ -4,12 +4,13 @@ import math
 import re
 from collections import Counter
 from dataclasses import dataclass
+from unicodedata import normalize
 
-TOKEN = re.compile(r"[a-zA-Z0-9_]+")
+TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
 
 
 def tokenize(text: str) -> list[str]:
-    return TOKEN.findall(text.lower())
+    return TOKEN.findall(normalize("NFKC", text).casefold())
 
 
 @dataclass(frozen=True)
