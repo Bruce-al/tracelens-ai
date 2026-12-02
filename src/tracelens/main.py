@@ -43,7 +43,7 @@ def ingest_documents(request: IngestRequest) -> IngestResponse:
 def ask(request: AskRequest) -> AskResponse:
     if service.retriever.size == 0:
         raise HTTPException(status_code=409, detail="Ingest documents before asking questions.")
-    return service.ask(request.question, request.top_k)
+    return service.ask(request.question, request.top_k, request.minimum_score)
 
 
 @app.post("/v1/evaluations/retrieval", response_model=EvaluationResponse)

@@ -49,9 +49,19 @@ Every HTTP response also includes `X-Request-ID`. TraceLens preserves a valid
 caller-supplied identifier or generates one, then logs only the identifier, route,
 method, status, and duration. Request bodies and query content are never logged.
 
-Documents are indexed as overlapping 200-token passages by default. Retrieval
+Tokenization uses Unicode normalization and case folding, so non-ASCII text is
+indexed consistently. Documents are indexed as overlapping 200-token passages
+by default. Retrieval
 returns the best matching passage per source document, and citations include its
 zero-based chunk index so callers can identify the supporting excerpt.
+
+An inverted index narrows scoring to passages containing at least one query
+term. Index updates and searches share a lock so requests cannot observe a
+partially replaced document.
+
+`POST /v1/ask` accepts `minimum_score` (0 by default). A calibrated threshold
+lets clients abstain on weak lexical matches; tune it against representative
+evaluation questions rather than treating BM25 scores as probabilities.
 
 ## Retrieval regression gate
 
