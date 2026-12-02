@@ -55,6 +55,10 @@ by default. Retrieval
 returns the best matching passage per source document, and citations include its
 zero-based chunk index so callers can identify the supporting excerpt.
 
+An inverted index narrows scoring to passages containing at least one query
+term. Index updates and searches share a lock so requests cannot observe a
+partially replaced document.
+
 ## Retrieval regression gate
 
 The repository includes a small, versioned retrieval dataset and runs it in CI.
