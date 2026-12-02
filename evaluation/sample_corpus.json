@@ -1,0 +1,14 @@
+[
+  {
+    "id": "refund-policy",
+    "text": "Refund requests are eligible within thirty days of purchase. Include the order number when submitting a request."
+  },
+  {
+    "id": "secret-storage",
+    "text": "Application secrets are encrypted at rest using AES-256 and rotated every ninety days."
+  },
+  {
+    "id": "audit-retention",
+    "text": "Audit logs are retained for one hundred and eighty days before deletion."
+  }
+]

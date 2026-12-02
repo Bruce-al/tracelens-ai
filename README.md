@@ -45,6 +45,19 @@ docker build -t tracelens .
 usage. It intentionally excludes query text, document text, user identifiers, and
 trace IDs so the baseline remains useful without creating content telemetry.
 
+## Retrieval regression gate
+
+The repository includes a small, versioned retrieval dataset and runs it in CI.
+This makes retrieval quality a release condition instead of a dashboard-only metric.
+
+```bash
+python -m tracelens.evaluation \
+  --documents evaluation/sample_corpus.json \
+  --cases evaluation/retrieval_cases.json \
+  --min-recall 1.0 \
+  --min-mrr 1.0
+```
+
 ## Design decisions
 
 - **Grounding by construction:** the baseline refuses unsupported answers rather than fabricating an answer.

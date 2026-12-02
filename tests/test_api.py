@@ -1,5 +1,15 @@
+import json
+
+import pytest
 from fastapi.testclient import TestClient
 
+from tracelens.evaluation import (
+    QualityGateError,
+    RetrievalCase,
+    enforce_quality_gate,
+    evaluate_retrieval,
+)
+from tracelens.evaluation import main as evaluation_main
 from tracelens.main import app, service
 from tracelens.metrics import ServiceMetrics
 from tracelens.retrieval import LocalRetriever
@@ -85,3 +95,56 @@ def test_metrics_track_quality_without_capturing_content() -> None:
         "grounded_answer_rate": 0.5,
         "evaluation_requests": 1,
     }
+
+
+def test_offline_evaluation_reports_misses_and_reciprocal_rank() -> None:
+    retriever = LocalRetriever()
+    retriever.upsert(
+        [
+            ("first", "Shared token first relevant content.", {}),
+            ("second", "Shared token second relevant content.", {}),
+        ]
+    )
+    result = evaluate_retrieval(
+        retriever,
+        [
+            RetrievalCase("ranked", "shared token", frozenset({"second"})),
+            RetrievalCase("missed", "unknown phrase", frozenset({"first"})),
+        ],
+        top_k=2,
+    )
+
+    assert result.recall_at_k == 0.5
+    assert result.mrr_at_k == 0.25
+    assert result.missed_case_ids == ("missed",)
+    with pytest.raises(QualityGateError):
+        enforce_quality_gate(result, min_recall=1.0, min_mrr=1.0)
+
+
+def test_evaluation_cli_fails_when_a_threshold_is_not_met(tmp_path) -> None:
+    documents_path = tmp_path / "documents.json"
+    cases_path = tmp_path / "cases.json"
+    documents_path.write_text(json.dumps([{"id": "policy", "text": "Refunds are available."}]))
+    cases_path.write_text(
+        json.dumps(
+            [
+                {
+                    "id": "address",
+                    "question": "What is the office address?",
+                    "expected_document_ids": ["policy"],
+                }
+            ]
+        )
+    )
+
+    with pytest.raises(QualityGateError):
+        evaluation_main(
+            [
+                "--documents",
+                str(documents_path),
+                "--cases",
+                str(cases_path),
+                "--min-recall",
+                "1.0",
+            ]
+        )
